@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus OS | Live Production Environment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .glow-text { text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+        .tab-active { border-bottom: 2px solid #38bdf8; color: #38bdf8; }
+        .live-indicator { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-infinity text-3xl text-sky-400"></i>
+            <div>
+                <h1 class="text-xl font-bold tracking-wider glow-text">NEXUS OS <span class="text-xs bg-sky-900 text-sky-300 px-2 py-0.5 rounded border border-sky-700">LIVE</span></h1>
+                <p class="text-xs text-slate-400">Real-Time Production Environment</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-green-900/50 px-3 py-1 rounded-full border border-green-700">
+                <div class="w-2 h-2 bg-green-500 rounded-full live-indicator"></div>
+                <span class="text-xs text-green-300 font-mono">API CONNECTED</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="flex overflow-x-auto border-b border-slate-700 bg-slate-900/80">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn tab-active px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition">Real-Time Dashboard</button>
+        <button onclick="switchTab('revenue')" id="tab-revenue" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition">Revenue & Settlement</button>
+        <button onclick="switchTab('equity')" id="tab-equity" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition">Equity & IPO Calculator</button>
+        <button onclick="switchTab('content')" id="tab-content" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition">Content & Offline</button>
+    </nav>
+
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="tab-view space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="dashboard-metrics">
+                <div class="glass p-4 rounded-xl border-l-4 border-sky-500">
+                    <p class="text-slate-400 text-xs uppercase">Total Viewership</p>
+                    <h3 class="text-2xl font-bold" id="live-viewers">Loading...</h3>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-green-500">
+                    <p class="text-slate-400 text-xs uppercase">Real-Time Revenue</p>
+                    <h3 class="text-2xl font-bold text-green-400" id="live-revenue">Loading...</h3>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-purple-500">
+                    <p class="text-slate-400 text-xs uppercase">Value Multiplier</p>
+                    <h3 class="text-2xl font-bold" id="live-multiplier">Loading...</h3>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-yellow-500">
+                    <p class="text-slate-400 text-xs uppercase">End of Day Projection</p>
+                    <h3 class="text-2xl font-bold text-yellow-400" id="live-eod">Loading...</h3>
+                </div>
+            </div>
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-lg font-semibold mb-4">Live Platform Revenue Distribution</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="platform-grid">Loading platforms...</div>
+            </div>
+        </div>
+
+        <!-- REVENUE & SETTLEMENT -->
+        <div id="view-revenue" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-building-columns text-sky-400 mr-2"></i>Live Settlement Account</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-slate-800 p-4 rounded-lg"><p class="text-slate-400 text-sm">Total Generated</p><p class="text-2xl font-bold text-white" id="sett-total">$0.00</p></div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-green-600"><p class="text-green-400 text-sm">Deposited (Settled)</p><p class="text-2xl font-bold text-green-400" id="sett-deposited">$0.00</p></div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-red-600"><p class="text-red-400 text-sm">Remaining to Settle</p><p class="text-2xl font-bold text-red-400" id="sett-remaining">$0.00</p></div>
+                </div>
+                <div class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="flex-1 w-full">
+                        <label class="block text-sm text-slate-400 mb-1">Deposit Amount ($)</label>
+                        <input type="number" id="deposit-amount" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-sky-500 outline-none" placeholder="0.00">
+                    </div>
+                    <button onclick="processRealDeposit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-semibold transition">Confirm Deposit</button>
+                    <a href="https://payment.me" target="_blank" class="bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded font-semibold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open payment.me
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- EQUITY CALCULATOR -->
+        <div id="view-equity" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4">Time as Money: Dividend & Reinvestment Calculator</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <input type="number" id="eq-principal" value="10000" placeholder="Initial Principal ($)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        <input type="number" id="eq-growth" value="12" placeholder="Growth Multiplier (%)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        <input type="number" id="eq-years" value="5" placeholder="Time Period (Years)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        <input type="number" id="eq-dividend" value="4" placeholder="Dividend Yield (%)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="eq-reinvest" checked class="w-4 h-4 accent-sky-500">
+                            <label class="text-sm">Reinvest Dividends (Compound Growth)</label>
+                        </div>
+                        <button onclick="calculateEquity()" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2 rounded font-semibold transition">Calculate Future Value</button>
+                    </div>
+                    <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+                        <p class="text-slate-400 text-sm mb-2 text-center">Projected Future Value</p>
+                        <h2 class="text-4xl font-bold text-green-400 mb-4 text-center" id="eq-result">$0.00</h2>
+                        <canvas id="equityChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENT & OFFLINE -->
+        <div id="view-content" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4">Content Sharing Log & Offline Publishing</h3>
+                <textarea id="content-input" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-white h-24 mb-2" placeholder="Enter content to log to the real database..."></textarea>
+                <button onclick="logRealContent()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded text-sm transition mb-6">
+                    <i class="fa-solid fa-database mr-2"></i>Log to Real Database
+                </button>
+                <button onclick="downloadRealManifest()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded font-semibold transition">
+                    <i class="fa-solid fa-download mr-2"></i>Download Live Offline Manifest (JSON)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const API_BASE = "http://localhost:8000/api"; // Points to real backend
+
+        async function fetchDashboard() {
+            try {
+                const res = await fetch(`${API_BASE}/dashboard`);
+                const data = await res.json();
+                
+                document.getElementById('live-viewers').innerText = data.viewers.toLocaleString();
+                document.getElementById('live-revenue').innerText = '$' + data.total_generated.toLocaleString('en-US', {minimumFractionDigits: 2});
+                document.getElementById('live-multiplier').innerText = data.multiplier + 'x';
+                document.getElementById('live-eod').innerText = '$' + (data.total_generated * 1.12).toLocaleString('en-US', {minimumFractionDigits: 2});
+                
+                document.getElementById('sett-total').innerText = '$' + data.total_generated.toLocaleString('en-US', {minimumFractionDigits: 2});
+                document.getElementById('sett-deposited').innerText = '$' + data.deposited.toLocaleString('en-US', {minimumFractionDigits: 2});
+                document.getElementById('sett-remaining').innerText = '$' + data.remaining.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+                const grid = document.getElementById('platform-grid');
+                grid.innerHTML = data.platforms.map(p => `
+                    <div class="bg-slate-800 p-3 rounded-lg flex items-center gap-3 border border-slate-700">
+                        <i class="fa-brands ${p.icon} ${p.color} text-2xl"></i>
+                        <div>
+                            <p class="text-xs text-slate-400">${p.name}</p>
+                            <p class="font-bold text-sm">$${p.revenue.toLocaleString()}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Backend connection failed. Ensure main.py is running.", e);
+                document.getElementById('live-revenue').innerText = "API Offline";
+            }
+        }
+
+        async function processRealDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (!amount || amount <= 0) return alert("Enter a valid amount");
+            
+            const res = await fetch(`${API_BASE}/deposit`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ amount: amount })
+            });
+            const data = await res.json();
+            if(data.status === 'success') {
+                alert(`Successfully deposited $${amount}. Remaining: $${data.remaining.toFixed(2)}`);
+                document.getElementById('deposit-amount').value = '';
+                fetchDashboard();
+            }
+        }
+
+        async function logRealContent() {
+            const content = document.getElementById('content-input').value;
+            if(!content) return;
+            await fetch(`${API_BASE}/content`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ content: content })
+            });
+            document.getElementById('content-input').value = '';
+            alert("Content logged to real database.");
+        }
+
+        async function downloadRealManifest() {
+            window.open(`${API_BASE}/export-offline`, '_blank');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+        }
+
+        function calculateEquity() {
+            const P = parseFloat(document.getElementById('eq-principal').value);
+            const r = parseFloat(document.getElementById('eq-growth').value) / 100;
+            const t = parseFloat(document.getElementById('eq-years').value);
+            const d = parseFloat(document.getElementById('eq-dividend').value) / 100;
+            const reinvest = document.getElementById('eq-reinvest').checked;
+            const effectiveRate = reinvest ? (r + d) : r;
+            const A = P * Math.pow((1 + effectiveRate), t);
+            document.getElementById('eq-result').innerText = '$' + A.toLocaleString('en-US', {minimumFractionDigits: 2});
+        }
+
+        // Initialize and poll every 3 seconds for real-time feel
+        fetchDashboard();
+        setInterval(fetchDashboard, 3000);
+        calculateEquity();
+    </script>
+</body>
+</html>
